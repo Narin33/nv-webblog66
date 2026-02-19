@@ -1,11 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// Import Components
+// Import Components เดิม
 import UserCreate from '../components/Users/CreateUser.vue'
 import UserEdit from '../components/Users/EditUser.vue'
 import UserShow from '../components/Users/ShowUser.vue'
 import UserIndex from '../components/Users/Index.vue'
-import Login from '../components/Login.vue' // <--- ต้องมีบรรทัดนี้
+import Login from '../components/Login.vue'
+
+// --- ส่วนที่เพิ่มเข้ามาใหม่สำหรับ Blog [cite: 117] ---
+import BlogIndex from '../components/Blogs/Index.vue'
+import BlogCreate from '../components/Blogs/CreateBlog.vue'
+import BlogEdit from '../components/Blogs/EditBlog.vue'
+import BlogShow from '../components/Blogs/ShowBlog.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,11 +41,32 @@ const router = createRouter({
       name: 'user',
       component: UserShow
     },
-    // ส่วนที่เพิ่มเข้ามาสำหรับหน้า Login
     {
       path: '/login',
       name: 'login',
       component: Login
+    },
+
+    // --- Routes สำหรับระบบ Blog (บทที่ 11) [cite: 101, 117] ---
+    {
+      path: '/blogs',
+      name: 'blogs',
+      component: BlogIndex
+    },
+    {
+      path: '/blog/create',
+      name: 'blog-create',
+      component: BlogCreate
+    },
+    {
+      path: '/blog/edit/:blogId',
+      name: 'blog-edit',
+      component: BlogEdit
+    },
+    {
+      path: '/blog/:blogId',
+      name: 'blog-show',
+      component: BlogShow
     }
   ]
 })

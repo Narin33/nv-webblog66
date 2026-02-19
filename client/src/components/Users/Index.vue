@@ -1,21 +1,35 @@
 <template>
-  <div>
+  <div class="user-container">
     <h2>Get all users</h2>
-    
-    <p><button v-on:click="logout">Logout</button></p>
-
-    <p><button v-on:click="navigateTo('/user/create')">สร้างผู้ใช้</button></p>
-    <h4>จำนวนผู้ใช้งาน {{users.length}}</h4>
-    <div v-for="user in users" v-bind:key="user.id">
-      <p>id: {{ user.id }}</p>
-      <p>ชื่อ-นามสกุล: {{ user.name }} - {{ user.lastname }}</p>
-      <p>email: {{ user.email }}</p>
-      <p>password: {{ user.password }}</p>
-      <p><button v-on:click="navigateTo('/user/'+user.id)">ดูข้อมูลผู้ใช้</button></p>
-      <p><button v-on:click="navigateTo('/user/edit/'+ user.id)">แก้ไขข้อมูล</button></p>
-      <p><button v-on:click="deleteUser(user)">ลบข้อมูล</button></p>
-      <hr>
+    <div class="action-menu">
+      <button v-on:click="navigateTo('/user/create')">สร้างผู้ใช้</button>
+      <button v-on:click="logout">Logout</button>
     </div>
+    
+    <h4>จำนวนผู้ใช้งาน {{users.length}}</h4>
+    
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ชื่อ-นามสกุล</th>
+          <th>Email</th>
+          <th>จัดการข้อมูล</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="user in users" v-bind:key="user.id">
+          <td>{{ user.id }}</td>
+          <td>{{ user.name }} - {{ user.lastname }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <button v-on:click="navigateTo('/user/'+ user.id)">ดูข้อมูล</button>
+            <button v-on:click="navigateTo('/user/edit/'+ user.id)">แก้ไข</button>
+            <button v-on:click="deleteUser(user)">ลบ</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </template>
 
@@ -71,5 +85,33 @@ export default {
 </script>
 
 <style scoped>
-/* CSS เฉพาะหน้านี้ */
+.user-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.action-menu {
+  margin-bottom: 20px;
+}
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.user-table th, .user-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+.user-table th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+.user-table tr:hover {
+  background-color: #f9f9f9;
+}
+button {
+  margin-right: 5px;
+  cursor: pointer;
+}
 </style>
