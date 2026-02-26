@@ -9,17 +9,15 @@ const app = express()
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cors())
-app.use('/assets', express.static('public'))
 
-// Authentication setup
+// ✨✨✨ แก้ไขจุดนี้: ชี้ไปที่ public/uploads (ลบคำว่า assets ออก) ✨✨✨
+app.use('/uploads', express.static('public/uploads'))
+
 require('./userPassport')
-
-// Routes setup
 require('./routes')(app)
 
 const port = config.port
 
-// Start Server
 sequelize.sync({ force: false })
     .then(() => {
         app.listen(port, '0.0.0.0', () => {

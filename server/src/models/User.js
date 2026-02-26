@@ -18,7 +18,14 @@ module.exports = (sequelize, DataTypes) => {
         password: DataTypes.STRING,
         name: DataTypes.STRING,
         lastname: DataTypes.STRING,
-        status: DataTypes.STRING
+        status: DataTypes.STRING,
+        
+        // กำหนด Type ของ User (user หรือ admin)
+        type: { 
+            type: DataTypes.STRING, 
+            defaultValue: 'user' // *** สำคัญ: ใครสมัครใหม่จะเป็น user เสมอ
+        }
+        
     }, {
         hooks: {
             beforeCreate: hashPassword,

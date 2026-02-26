@@ -1,15 +1,28 @@
 import axios from 'axios'
-import { useAuthenStore } from '../stores/authen' // 1. นำเข้า Store (ใช้ .. แทน @)
+import { useAuthenStore } from '../stores/authen'
 
 export default () => {
-  const authenStore = useAuthenStore() // 2. ดึงข้อมูลจาก Store
+  const authenStore = useAuthenStore()
 
-  return axios.create({
+  const api = axios.create({
     baseURL: 'http://localhost:8081/',
     headers: {
-      // 3. แนบ Token ไปใน Header ชื่อ Authorization
-      // รูปแบบคือ "Bearer <token>"
       Authorization: `Bearer ${authenStore.token}`
     }
   })
+
+  // (เพิ่มเติม) ดักจับ Error กรณี Token หมดอายุ หรือ Server ตอบกลับ 403
+  api.interceptors.response.use(
+    response => response,
+    error => {
+      if (error.response && error.response.status === 403) {
+        // หาก Token หมดอายุ ให้ทำการ Logout หรือไปหน้า Login
+        // authenStore.setToken(null) 
+        // authenStore.setUser(null)
+      }
+      return Promise.reject(error)
+    }
+  )
+
+  return api
 }

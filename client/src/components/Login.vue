@@ -33,20 +33,29 @@ export default {
           password: this.password
         })
 
+        // 1. เก็บลง Store (Pinia)
         const authenStore = useAuthenStore()
         authenStore.setToken(response.data.token)
         authenStore.setUser(response.data.user)
 
-        this.$router.push({
-          name: 'users'
-        })
+        // 2. *** เก็บลง LocalStorage (สำคัญมาก เพื่อให้ App.vue และ Router ตรวจสอบสิทธิ์ได้) ***
+        localStorage.setItem('jwt', response.data.token)
+        localStorage.setItem('user', JSON.stringify(response.data.user))
+
+        // 3. ตรวจสอบว่าต้องไปหน้าไหนต่อ
+        const redirectPath = this.$route.query.redirect
+        if (redirectPath) {
+            this.$router.push(redirectPath)
+        } else {
+            // ไปหน้า Courses เป็นค่าเริ่มต้น
+            this.$router.push({ name: 'courses' })
+        }
 
       } catch (error) {
         console.log(error)
-        this.error = error.response.data.error
+        this.error = error.response ? error.response.data.error : error.message
       }
     },
-    // เพิ่มฟังก์ชันสำหรับเปลี่ยนหน้า
     navigateTo(route) {
       this.$router.push(route)
     }
@@ -58,7 +67,6 @@ export default {
 .error {
   color: red;
 }
-/* เพิ่มระยะห่างระหว่างปุ่มหน่อยครับ */
 button {
     margin: 0 5px;
 }

@@ -1,34 +1,66 @@
 <template>
   <div id="app">
     <div id="nav">
-      <router-link to="/">Home</router-link> |
+      <router-link :to="{ name: 'home' }">Home</router-link> |
       
-      <router-link v-if="!authenStore.token" to="/login"> Login </router-link>
+      <router-link v-if="isAdmin" :to="{ name: 'users' }">Users</router-link> <span v-if="isAdmin">|</span>
 
-      <router-link v-if="authenStore.token" to="/users"> Users </router-link>
-      <span v-if="authenStore.token"> | </span>
-      <a v-if="authenStore.token" @click="logout" href="#"> Logout </a>
+      <router-link v-if="isAdmin" :to="{ name: 'blogs' }">Get all blogs</router-link> <span v-if="isAdmin">|</span>
+      
+      <router-link :to="{ name: 'courses' }">Courses</router-link> |
+      
+      <router-link v-if="isAdmin" :to="{ name: 'course-create' }">Add Course</router-link> <span v-if="isAdmin">|</span>
+      
+      <router-link v-if="!isLogin" :to="{ name: 'login' }">Login</router-link>
+      <a v-if="isLogin" @click="logout" style="cursor: pointer; text-decoration: underline;">Logout</a>
     </div>
-
-    <hr>
+    
     <router-view/>
   </div>
 </template>
 
 <script>
-import { useAuthenStore } from './stores/authen'
-
 export default {
-  // ใช้ setup เพื่อดึง Store มาใช้ใน Template ได้ง่ายๆ
-  setup() {
-    const authenStore = useAuthenStore()
-    return { authenStore }
+  name: 'App',
+  data() {
+    return {
+      isLogin: false,
+      isAdmin: false
+    }
+  },
+  watch: {
+    $route() {
+      this.checkLogin()
+    }
+  },
+  created() {
+    this.checkLogin()
   },
   methods: {
+    checkLogin() {
+      // ตรวจสอบ Token
+      this.isLogin = !!localStorage.getItem('jwt')
+      
+      // ตรวจสอบว่าเป็น Admin หรือไม่
+      const userString = localStorage.getItem('user')
+      if (userString) {
+        const user = JSON.parse(userString)
+        // เช็คว่า field 'type' ใน database เป็น 'admin' หรือไม่
+        if (user.type === 'admin') {
+          this.isAdmin = true
+        } else {
+          this.isAdmin = false
+        }
+      } else {
+        this.isAdmin = false
+      }
+    },
     logout() {
-      this.authenStore.setToken(null)
-      this.authenStore.setUser(null)
-      this.$router.push('/login')
+      localStorage.removeItem('jwt')
+      localStorage.removeItem('user')
+      this.isLogin = false
+      this.isAdmin = false
+      this.$router.push({ name: 'login' })
     }
   }
 }
@@ -36,12 +68,12 @@ export default {
 
 <style>
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Avenir', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-  margin-top: 30px;
+  margin-top: 60px;
 }
 
 #nav {
@@ -52,7 +84,7 @@ export default {
   font-weight: bold;
   color: #2c3e50;
   text-decoration: none;
-  margin: 0 10px;
+  margin: 0 5px;
 }
 
 #nav a.router-link-exact-active {
